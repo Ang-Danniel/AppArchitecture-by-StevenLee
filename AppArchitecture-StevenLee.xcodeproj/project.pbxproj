@@ -6,8 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		FBFD583D300D42F2002707C1 /* Documentation.docc in Sources */ = {isa = PBXBuildFile; fileRef = FBFD583C300D42F2002707C1 /* Documentation.docc */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		FBFD580D300D353D002707C1 /* AppArchitecture-StevenLee.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AppArchitecture-StevenLee.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		FBFD583C300D42F2002707C1 /* Documentation.docc */ = {isa = PBXFileReference; lastKnownFileType = folder.documentationcatalog; path = Documentation.docc; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -32,6 +37,7 @@
 		FBFD5804300D353D002707C1 = {
 			isa = PBXGroup;
 			children = (
+				FBFD583C300D42F2002707C1 /* Documentation.docc */,
 				FBFD580F300D353D002707C1 /* AppArchitecture-StevenLee */,
 				FBFD580E300D353D002707C1 /* Products */,
 			);
@@ -119,6 +125,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FBFD583D300D42F2002707C1 /* Documentation.docc in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
