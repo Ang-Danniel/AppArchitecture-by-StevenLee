@@ -8,7 +8,7 @@
 import SwiftUI
 import Combine
 
-class UserListViewModel: ObservableObject {
+class UserListViewModel: UserListViewModelProtocol {
     @Published var state: ViewState<[User]> = .idle
     
     func loadUsers() async {
