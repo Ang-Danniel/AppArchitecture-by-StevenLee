@@ -8,12 +8,14 @@
 import SwiftUI
 import Combine
 
-struct UserListView<ViewModel: UserListViewModelProtocol>: View {
+struct UserListView<ViewModel: UserListViewModelProtocol, Factory: UserDetailBuildable>: View {
     @ObservedObject private var viewModel: ViewModel
     @State private var selectedUser: User?
+    private let factory: Factory
 
-    init(viewModel: ViewModel) {
+    init(viewModel: ViewModel, factory: Factory) {
         self.viewModel = viewModel
+        self.factory = factory
     }
 
     var body: some View {
@@ -29,15 +31,7 @@ struct UserListView<ViewModel: UserListViewModelProtocol>: View {
 
             case .loaded(let users):
                 List(users) { user in
-                    Button {
-                        selectedUser = user
-                    } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(user.name).font(.headline)
-                            Text(user.email).font(.subheadline).foregroundStyle(.secondary)
-                        }
-                    }
-                    .foregroundStyle(.primary)
+                    factory.buildCell(user: user, onTap: { selectedUser = user })
                 }
 
             case .error(let message):
@@ -57,13 +51,20 @@ struct UserListView<ViewModel: UserListViewModelProtocol>: View {
         .navigationTitle("Users")
         .task { await viewModel.loadUsers() }
         .sheet(item: $selectedUser) { user in
-            // MARK: - Here we push other view
-            UserDetailView(viewModel: UserDetailViewModel(user: user))
+            factory.build(user: user)
         }
     }
 }
 
+// MARK: - Preview
 #Preview("List") {
+    @MainActor
+    class MockUserDetailViewModel: UserDetailViewModelProtocol {
+        let user = User(id: UUID(), name: "Alice", email: "alice@example.com")
+        @Published var isFavorite: Bool = false
+
+        func toggleFavorite() { isFavorite.toggle() }
+    }
     @MainActor
     class MockUserViewModel: UserListViewModelProtocol {
         @Published var state: ViewState<[User]> = .loaded([
@@ -73,8 +74,19 @@ struct UserListView<ViewModel: UserListViewModelProtocol>: View {
 
         func loadUsers() async {}
     }
+    @MainActor
+    class MockUserDetailBuilder: UserDetailBuildable {
+        private let cellFactory = UserCellFactory()
 
-    return UserListView(viewModel: MockUserViewModel())
+        @ViewBuilder @MainActor func build(user: User) -> some View {
+            UserDetailView(viewModel: MockUserDetailViewModel())
+        }
+
+        @ViewBuilder @MainActor func buildCell(user: User, onTap: @escaping () -> Void) -> some View {
+            cellFactory.buildCell(user: user, onTap: onTap)
+        }
+    }
+    return UserListView(viewModel: MockUserViewModel(), factory: MockUserDetailBuilder())
 }
 
 #Preview("Detail") {
@@ -86,4 +98,8 @@ struct UserListView<ViewModel: UserListViewModelProtocol>: View {
         func toggleFavorite() { isFavorite.toggle() }
     }
     return UserDetailView(viewModel: MockUserDetailViewModel())
+}
+
+#Preview("Cell") {
+    UserCellView(viewModel: UserCellViewModel(user: User(id: UUID(), name: "Alice", email: "alice@example.com"), onTap: {}))
 }

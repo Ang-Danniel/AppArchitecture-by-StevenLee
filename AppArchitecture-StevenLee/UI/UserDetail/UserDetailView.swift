@@ -7,14 +7,13 @@
 
 import SwiftUI
 
-
 struct UserDetailView<ViewModel: UserDetailViewModelProtocol>: View {
-    @ObservedObject var viewModel: ViewModel
-    
-    init (viewModel: ViewModel) {
+    @ObservedObject private var viewModel: ViewModel
+
+    init(viewModel: ViewModel) {
         self.viewModel = viewModel
     }
-    
+
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: "person.circle.fill")
