@@ -8,5 +8,5 @@ import SwiftUI
 
 protocol UserCellBuildable {
     associatedtype CellContent: View
-    @ViewBuilder @MainActor func buildCell(user: User, onTap: @escaping () -> Void) -> CellContent
+    @ViewBuilder @MainActor func buildCell(user: User, isFavorite: Bool, onTap: @escaping () -> Void) -> CellContent
 }

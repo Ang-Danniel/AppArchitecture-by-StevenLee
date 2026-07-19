@@ -8,5 +8,6 @@ import Combine
 
 protocol UserCellViewModelProtocol: ObservableObject {
     var user: User { get }
+    var isFavorite: Bool { get }
     func onTap()
 }

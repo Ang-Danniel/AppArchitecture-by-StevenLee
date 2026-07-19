@@ -2,20 +2,22 @@
 //  UserListView.swift
 //  AppArchitecture-StevenLee
 //
-//  Created by Danniel on 19/07/26.
+//  Created by Danniel on 20/07/26.
 //
 
 import SwiftUI
 import Combine
 
-struct UserListView<ViewModel: UserListViewModelProtocol, Factory: UserDetailBuildable>: View {
+struct UserListView<ViewModel: UserListViewModelProtocol, Factory: UserListBuildable>: View {
     @ObservedObject private var viewModel: ViewModel
     @State private var selectedUser: User?
     private let factory: Factory
+    private let favoritesService: FavoritesService
 
-    init(viewModel: ViewModel, factory: Factory) {
+    init(viewModel: ViewModel, factory: Factory, favoritesService: FavoritesService) {
         self.viewModel = viewModel
         self.factory = factory
+        self.favoritesService = favoritesService
     }
 
     var body: some View {
@@ -31,7 +33,11 @@ struct UserListView<ViewModel: UserListViewModelProtocol, Factory: UserDetailBui
 
             case .loaded(let users):
                 List(users) { user in
-                    factory.buildCell(user: user, onTap: { selectedUser = user })
+                    factory.buildCell(
+                        user: user,
+                        isFavorite: favoritesService.isFavorite(userID: user.id),
+                        onTap: { selectedUser = user }
+                    )
                 }
 
             case .error(let message):
@@ -51,20 +57,14 @@ struct UserListView<ViewModel: UserListViewModelProtocol, Factory: UserDetailBui
         .navigationTitle("Users")
         .task { await viewModel.loadUsers() }
         .sheet(item: $selectedUser) { user in
-            factory.build(user: user)
+            factory.buildDetail(user: user)
         }
     }
 }
 
 // MARK: - Preview
-#Preview("List") {
-    @MainActor
-    class MockUserDetailViewModel: UserDetailViewModelProtocol {
-        let user = User(id: UUID(), name: "Alice", email: "alice@example.com")
-        @Published var isFavorite: Bool = false
 
-        func toggleFavorite() { isFavorite.toggle() }
-    }
+#Preview("List") {
     @MainActor
     class MockUserViewModel: UserListViewModelProtocol {
         @Published var state: ViewState<[User]> = .loaded([
@@ -74,19 +74,23 @@ struct UserListView<ViewModel: UserListViewModelProtocol, Factory: UserDetailBui
 
         func loadUsers() async {}
     }
+
     @MainActor
-    class MockUserDetailBuilder: UserDetailBuildable {
-        private let cellFactory = UserCellFactory()
+    class MockUserDetailViewModel: UserDetailViewModelProtocol {
+        let user = User(id: UUID(), name: "Alice", email: "alice@example.com")
+        @Published var isFavorite: Bool = false
 
-        @ViewBuilder @MainActor func build(user: User) -> some View {
-            UserDetailView(viewModel: MockUserDetailViewModel())
-        }
-
-        @ViewBuilder @MainActor func buildCell(user: User, onTap: @escaping () -> Void) -> some View {
-            cellFactory.buildCell(user: user, onTap: onTap)
-        }
+        func toggleFavorite() { isFavorite.toggle() }
     }
-    return UserListView(viewModel: MockUserViewModel(), factory: MockUserDetailBuilder())
+
+    @MainActor
+    class PreviewDependency: UserListDependency {
+        let favoritesService: FavoritesService = FavoritesService()
+    }
+    let dependency = PreviewDependency()
+    let component = UserListComponent(dependency: dependency)
+    let factory = UserListFactory(component: component)
+    return UserListView(viewModel: MockUserViewModel(), factory: factory, favoritesService: dependency.favoritesService)
 }
 
 #Preview("Detail") {
@@ -101,5 +105,11 @@ struct UserListView<ViewModel: UserListViewModelProtocol, Factory: UserDetailBui
 }
 
 #Preview("Cell") {
-    UserCellView(viewModel: UserCellViewModel(user: User(id: UUID(), name: "Alice", email: "alice@example.com"), onTap: {}))
+    UserCellView(
+        viewModel: UserCellViewModel(
+            user: User(id: UUID(), name: "Alice", email: "alice@example.com"),
+            isFavorite: true,
+            onTap: {}
+        )
+    )
 }

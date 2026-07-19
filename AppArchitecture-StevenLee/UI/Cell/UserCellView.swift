@@ -18,9 +18,15 @@ struct UserCellView<ViewModel: UserCellViewModelProtocol>: View {
         Button {
             viewModel.onTap()
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(viewModel.user.name).font(.headline)
-                Text(viewModel.user.email).font(.subheadline).foregroundStyle(.secondary)
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(viewModel.user.name).font(.headline)
+                    Text(viewModel.user.email).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if viewModel.isFavorite {
+                    Image(systemName: "heart.fill").foregroundStyle(.red)
+                }
             }
         }
         .foregroundStyle(.primary)

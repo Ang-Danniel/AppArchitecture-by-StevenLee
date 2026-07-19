@@ -9,10 +9,12 @@ import Combine
 
 class UserCellViewModel: UserCellViewModelProtocol {
     let user: User
+    @Published var isFavorite: Bool
     private let onTapAction: () -> Void
 
-    init(user: User, onTap: @escaping () -> Void) {
+    init(user: User, isFavorite: Bool, onTap: @escaping () -> Void) {
         self.user = user
+        self.isFavorite = isFavorite
         self.onTapAction = onTap
     }
 
